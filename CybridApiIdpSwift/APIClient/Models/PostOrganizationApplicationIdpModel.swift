@@ -13,23 +13,80 @@ import AnyCodable
 /** Request body for organization application creation. */
 public struct PostOrganizationApplicationIdpModel: Codable, JSONEncodable, Hashable {
 
+    public enum ScopesIdpModel: String, Codable, CaseIterable, CaseIterableDefaultsLast {
+        case organizationsRead = "organizations:read"
+        case organizationsWrite = "organizations:write"
+        case organizationApplicationsRead = "organization_applications:read"
+        case banksRead = "banks:read"
+        case banksWrite = "banks:write"
+        case banksExecute = "banks:execute"
+        case bankApplicationsRead = "bank_applications:read"
+        case usersRead = "users:read"
+        case counterpartiesRead = "counterparties:read"
+        case counterpartiesPiiRead = "counterparties:pii:read"
+        case customersRead = "customers:read"
+        case customersPiiRead = "customers:pii:read"
+        case accountsRead = "accounts:read"
+        case accountsWrite = "accounts:write"
+        case pricesRead = "prices:read"
+        case quotesExecute = "quotes:execute"
+        case quotesRead = "quotes:read"
+        case tradesExecute = "trades:execute"
+        case tradesRead = "trades:read"
+        case transactionsRead = "transactions:read"
+        case transfersRead = "transfers:read"
+        case transfersWrite = "transfers:write"
+        case transfersExecute = "transfers:execute"
+        case externalBankAccountsRead = "external_bank_accounts:read"
+        case externalBankAccountsPiiRead = "external_bank_accounts:pii:read"
+        case transfersPiiRead = "transfers:pii:read"
+        case externalBankAccountsWrite = "external_bank_accounts:write"
+        case externalWalletsRead = "external_wallets:read"
+        case externalWalletsWrite = "external_wallets:write"
+        case workflowsRead = "workflows:read"
+        case depositAddressesRead = "deposit_addresses:read"
+        case depositAddressesWrite = "deposit_addresses:write"
+        case depositBankAccountsRead = "deposit_bank_accounts:read"
+        case depositBankAccountsWrite = "deposit_bank_accounts:write"
+        case depositBankAccountsExecute = "deposit_bank_accounts:execute"
+        case invoicesRead = "invoices:read"
+        case subscriptionEventsRead = "subscription_events:read"
+        case subscriptionEventsExecute = "subscription_events:execute"
+        case identityVerificationsRead = "identity_verifications:read"
+        case identityVerificationsPiiRead = "identity_verifications:pii:read"
+        case identityVerificationsExecute = "identity_verifications:execute"
+        case personaSessionsExecute = "persona_sessions:execute"
+        case sardineSessionsExecute = "sardine_sessions:execute"
+        case plansExecute = "plans:execute"
+        case plansRead = "plans:read"
+        case executionsExecute = "executions:execute"
+        case executionsRead = "executions:read"
+        case filesRead = "files:read"
+        case filesPiiRead = "files:pii:read"
+        case filesExecute = "files:execute"
+        case unknownDefaultOpenApi = "unknown_default_open_api"
+    }
     /** Name for the organization application. */
     public var name: String
     /** ISO8601 datetime the application expires at; must be in the future. */
     public var expiresAt: Date
-    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. */
+    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Required for production keys holding a fund-moving scope (trades, transfers, plans or executions). */
     public var ipAllowlist: [String]?
+    /** Scopes the application holds; defaults to every scope of an organization application. Cannot be changed after creation. Access tokens for the application can request only these scopes. */
+    public var scopes: Set<ScopesIdpModel>?
 
-    public init(name: String, expiresAt: Date, ipAllowlist: [String]? = nil) {
+    public init(name: String, expiresAt: Date, ipAllowlist: [String]? = nil, scopes: Set<ScopesIdpModel>? = nil) {
         self.name = name
         self.expiresAt = expiresAt
         self.ipAllowlist = ipAllowlist
+        self.scopes = scopes
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case name
         case expiresAt = "expires_at"
         case ipAllowlist = "ip_allowlist"
+        case scopes
     }
 
     // Encodable protocol methods
@@ -39,6 +96,7 @@ public struct PostOrganizationApplicationIdpModel: Codable, JSONEncodable, Hasha
         try container.encode(name, forKey: .name)
         try container.encode(expiresAt, forKey: .expiresAt)
         try container.encodeIfPresent(ipAllowlist, forKey: .ipAllowlist)
+        try container.encodeIfPresent(scopes, forKey: .scopes)
     }
 }
 

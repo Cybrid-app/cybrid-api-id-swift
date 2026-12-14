@@ -13,20 +13,88 @@ import AnyCodable
 /** Request body for bank application creation. */
 public struct PostBankApplicationIdpModel: Codable, JSONEncodable, Hashable {
 
+    public enum ScopesIdpModel: String, Codable, CaseIterable, CaseIterableDefaultsLast {
+        case banksRead = "banks:read"
+        case banksWrite = "banks:write"
+        case bankApplicationsRead = "bank_applications:read"
+        case accountsRead = "accounts:read"
+        case accountsWrite = "accounts:write"
+        case accountsExecute = "accounts:execute"
+        case counterpartiesRead = "counterparties:read"
+        case counterpartiesPiiRead = "counterparties:pii:read"
+        case counterpartiesWrite = "counterparties:write"
+        case counterpartiesExecute = "counterparties:execute"
+        case customersRead = "customers:read"
+        case customersPiiRead = "customers:pii:read"
+        case customersWrite = "customers:write"
+        case customersExecute = "customers:execute"
+        case pricesRead = "prices:read"
+        case quotesExecute = "quotes:execute"
+        case quotesRead = "quotes:read"
+        case tradesExecute = "trades:execute"
+        case tradesRead = "trades:read"
+        case transactionsRead = "transactions:read"
+        case transfersExecute = "transfers:execute"
+        case transfersRead = "transfers:read"
+        case transfersWrite = "transfers:write"
+        case externalBankAccountsRead = "external_bank_accounts:read"
+        case externalBankAccountsPiiRead = "external_bank_accounts:pii:read"
+        case transfersPiiRead = "transfers:pii:read"
+        case externalBankAccountsWrite = "external_bank_accounts:write"
+        case externalBankAccountsExecute = "external_bank_accounts:execute"
+        case externalWalletsRead = "external_wallets:read"
+        case externalWalletsWrite = "external_wallets:write"
+        case externalWalletsExecute = "external_wallets:execute"
+        case workflowsRead = "workflows:read"
+        case workflowsExecute = "workflows:execute"
+        case depositAddressesRead = "deposit_addresses:read"
+        case depositAddressesWrite = "deposit_addresses:write"
+        case depositAddressesExecute = "deposit_addresses:execute"
+        case depositBankAccountsRead = "deposit_bank_accounts:read"
+        case depositBankAccountsWrite = "deposit_bank_accounts:write"
+        case depositBankAccountsExecute = "deposit_bank_accounts:execute"
+        case invoicesRead = "invoices:read"
+        case invoicesWrite = "invoices:write"
+        case invoicesExecute = "invoices:execute"
+        case identityVerificationsRead = "identity_verifications:read"
+        case identityVerificationsPiiRead = "identity_verifications:pii:read"
+        case identityVerificationsWrite = "identity_verifications:write"
+        case identityVerificationsExecute = "identity_verifications:execute"
+        case personaSessionsExecute = "persona_sessions:execute"
+        case sardineSessionsExecute = "sardine_sessions:execute"
+        case externalWalletGroupsRead = "external_wallet_groups:read"
+        case externalWalletGroupsExecute = "external_wallet_groups:execute"
+        case externalWalletMembersRead = "external_wallet_members:read"
+        case externalWalletMembersExecute = "external_wallet_members:execute"
+        case externalWalletAuthorizationsRead = "external_wallet_authorizations:read"
+        case externalWalletAuthenticatorsRead = "external_wallet_authenticators:read"
+        case externalWalletAuthenticatorsExecute = "external_wallet_authenticators:execute"
+        case plansExecute = "plans:execute"
+        case plansRead = "plans:read"
+        case executionsExecute = "executions:execute"
+        case executionsRead = "executions:read"
+        case filesRead = "files:read"
+        case filesPiiRead = "files:pii:read"
+        case filesExecute = "files:execute"
+        case unknownDefaultOpenApi = "unknown_default_open_api"
+    }
     /** Name for the bank application. */
     public var name: String
     /** Bank guid the application is associated to; required for organization tokens, ignored for bank tokens. */
     public var bankGuid: String?
     /** ISO8601 datetime the application expires at; must be in the future. */
     public var expiresAt: Date
-    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. */
+    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Required for production keys holding a fund-moving scope (trades, transfers, plans or executions). */
     public var ipAllowlist: [String]?
+    /** Scopes the application holds; defaults to every scope of a bank application. Cannot be changed after creation. Access tokens for the application can request only these scopes. */
+    public var scopes: Set<ScopesIdpModel>?
 
-    public init(name: String, bankGuid: String? = nil, expiresAt: Date, ipAllowlist: [String]? = nil) {
+    public init(name: String, bankGuid: String? = nil, expiresAt: Date, ipAllowlist: [String]? = nil, scopes: Set<ScopesIdpModel>? = nil) {
         self.name = name
         self.bankGuid = bankGuid
         self.expiresAt = expiresAt
         self.ipAllowlist = ipAllowlist
+        self.scopes = scopes
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -34,6 +102,7 @@ public struct PostBankApplicationIdpModel: Codable, JSONEncodable, Hashable {
         case bankGuid = "bank_guid"
         case expiresAt = "expires_at"
         case ipAllowlist = "ip_allowlist"
+        case scopes
     }
 
     // Encodable protocol methods
@@ -44,6 +113,7 @@ public struct PostBankApplicationIdpModel: Codable, JSONEncodable, Hashable {
         try container.encodeIfPresent(bankGuid, forKey: .bankGuid)
         try container.encode(expiresAt, forKey: .expiresAt)
         try container.encodeIfPresent(ipAllowlist, forKey: .ipAllowlist)
+        try container.encodeIfPresent(scopes, forKey: .scopes)
     }
 }
 
