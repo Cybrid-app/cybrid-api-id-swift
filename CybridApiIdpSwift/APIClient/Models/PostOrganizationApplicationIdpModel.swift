@@ -70,12 +70,12 @@ public struct PostOrganizationApplicationIdpModel: Codable, JSONEncodable, Hasha
     public var name: String
     /** ISO8601 datetime the application expires at; must be in the future. */
     public var expiresAt: Date
-    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Required for production keys holding a fund-moving scope (trades, transfers, plans or executions). */
-    public var ipAllowlist: [String]?
+    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access; at least one entry. */
+    public var ipAllowlist: [String]
     /** Scopes the application holds; defaults to every scope of an organization application. Cannot be changed after creation. Access tokens for the application can request only these scopes. */
     public var scopes: Set<ScopesIdpModel>?
 
-    public init(name: String, expiresAt: Date, ipAllowlist: [String]? = nil, scopes: Set<ScopesIdpModel>? = nil) {
+    public init(name: String, expiresAt: Date, ipAllowlist: [String], scopes: Set<ScopesIdpModel>? = nil) {
         self.name = name
         self.expiresAt = expiresAt
         self.ipAllowlist = ipAllowlist
@@ -95,7 +95,7 @@ public struct PostOrganizationApplicationIdpModel: Codable, JSONEncodable, Hasha
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(name, forKey: .name)
         try container.encode(expiresAt, forKey: .expiresAt)
-        try container.encodeIfPresent(ipAllowlist, forKey: .ipAllowlist)
+        try container.encode(ipAllowlist, forKey: .ipAllowlist)
         try container.encodeIfPresent(scopes, forKey: .scopes)
     }
 }

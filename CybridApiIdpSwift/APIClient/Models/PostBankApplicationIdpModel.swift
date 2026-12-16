@@ -84,12 +84,12 @@ public struct PostBankApplicationIdpModel: Codable, JSONEncodable, Hashable {
     public var bankGuid: String?
     /** ISO8601 datetime the application expires at; must be in the future. */
     public var expiresAt: Date
-    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Required for production keys holding a fund-moving scope (trades, transfers, plans or executions). */
-    public var ipAllowlist: [String]?
+    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access; at least one entry. */
+    public var ipAllowlist: [String]
     /** Scopes the application holds; defaults to every scope of a bank application. Cannot be changed after creation. Access tokens for the application can request only these scopes. */
     public var scopes: Set<ScopesIdpModel>?
 
-    public init(name: String, bankGuid: String? = nil, expiresAt: Date, ipAllowlist: [String]? = nil, scopes: Set<ScopesIdpModel>? = nil) {
+    public init(name: String, bankGuid: String? = nil, expiresAt: Date, ipAllowlist: [String], scopes: Set<ScopesIdpModel>? = nil) {
         self.name = name
         self.bankGuid = bankGuid
         self.expiresAt = expiresAt
@@ -112,7 +112,7 @@ public struct PostBankApplicationIdpModel: Codable, JSONEncodable, Hashable {
         try container.encode(name, forKey: .name)
         try container.encodeIfPresent(bankGuid, forKey: .bankGuid)
         try container.encode(expiresAt, forKey: .expiresAt)
-        try container.encodeIfPresent(ipAllowlist, forKey: .ipAllowlist)
+        try container.encode(ipAllowlist, forKey: .ipAllowlist)
         try container.encodeIfPresent(scopes, forKey: .scopes)
     }
 }

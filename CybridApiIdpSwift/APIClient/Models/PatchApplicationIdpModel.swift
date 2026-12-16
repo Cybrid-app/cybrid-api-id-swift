@@ -15,7 +15,7 @@ public struct PatchApplicationIdpModel: Codable, JSONEncodable, Hashable {
 
     /** Name for the application. */
     public var name: String?
-    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Provide [] to clear the allowlist; omit to leave unchanged. A production key holding a fund-moving scope (trades, transfers, plans or executions) must keep a non-empty allowlist. */
+    /** List of public IPv4 addresses or CIDR ranges to allowlist for API access. Omit to leave unchanged. An organization or bank key must keep at least one entry. */
     public var ipAllowlist: [String]?
 
     public init(name: String? = nil, ipAllowlist: [String]? = nil) {
