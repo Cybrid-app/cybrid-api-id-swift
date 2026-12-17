@@ -18,17 +18,20 @@ public struct ErrorResponseIdpModel: Codable, JSONEncodable, Hashable {
     public var errorMessage: String
     /** Message code for Error */
     public var messageCode: String
+    public var details: ErrorResponseDetailsIdpModel?
 
-    public init(status: Int, errorMessage: String, messageCode: String) {
+    public init(status: Int, errorMessage: String, messageCode: String, details: ErrorResponseDetailsIdpModel? = nil) {
         self.status = status
         self.errorMessage = errorMessage
         self.messageCode = messageCode
+        self.details = details
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case status
         case errorMessage = "error_message"
         case messageCode = "message_code"
+        case details
     }
 
     // Encodable protocol methods
@@ -38,6 +41,7 @@ public struct ErrorResponseIdpModel: Codable, JSONEncodable, Hashable {
         try container.encode(status, forKey: .status)
         try container.encode(errorMessage, forKey: .errorMessage)
         try container.encode(messageCode, forKey: .messageCode)
+        try container.encodeIfPresent(details, forKey: .details)
     }
 }
 
